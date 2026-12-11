@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Smart Student Attendance and Record Management System</title>
+<link rel="manifest" id="mf"><link rel="apple-touch-icon" id="ati"><link rel="icon" id="fav">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef0fb;--card:#fff;--tx:#1b1a3a;--mu:#62657e;--bd:#dfe2f2;--p:#4338ca;--t:#0d9488;--ok:#15803d;--wn:#c2410c;--bad:#be123c;--sh:0 6px 20px rgba(67,56,202,.10)}
+body.dark{--bg:#0d0e1f;--card:#191a33;--tx:#eceefe;--mu:#a0a3c2;--bd:#2c2e55;--p:#818cf8;--sh:0 6px 20px rgba(0,0,0,.45)}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font-family:Lexend,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);transition:background .3s,color .3s;-webkit-tap-highlight-color:transparent}
+h2{font-size:22px;font-weight:800}h3{font-size:16px;margin-bottom:10px}.mu{color:var(--mu);font-size:14px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;min-height:48px;background:var(--p);color:#fff;transition:transform .12s,filter .2s}
+button:hover{filter:brightness(1.1)}button:active{transform:scale(.95)}:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+.gh{background:var(--bd);color:var(--tx)}.rd{background:var(--bad)}.gn{background:var(--ok)}.sm{min-height:40px;padding:7px 12px;font-size:13px}
+input,select{font:inherit;padding:11px 12px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--tx);min-height:48px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--p)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 140px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.g2c{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:12px}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.stat{color:#fff;margin:0;border-radius:20px}.stat b{font-size:30px;display:block;font-weight:800}
+.c1{background:#4338ca}.c2{background:#0d9488}.c3{background:#15803d}.c4{background:#be123c}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav a{flex:1;text-align:center;padding:8px 2px;font-size:11px;color:var(--mu);cursor:pointer;user-select:none}nav a i{display:block;font-size:22px;font-style:normal}nav a.on{color:var(--p);font-weight:800}
+.brand{display:none}main{padding:calc(14px + env(safe-area-inset-top)) 14px 100px;max-width:1150px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}.top .row>*{flex:none}
+@media(min-width:900px){nav{top:0;right:auto;width:232px;flex-direction:column;border:0;border-right:1px solid var(--bd);padding:22px 12px;gap:4px}
+nav a{flex:none;display:flex;gap:12px;align-items:center;font-size:15px;padding:13px 14px;border-radius:14px}nav a i{display:inline}nav a.on{background:var(--p);color:#fff}
+.brand{display:block;font-weight:800;font-size:19px;padding:0 10px 18px;color:var(--p)}main{margin-left:232px;padding:26px 32px}}
+.view{display:none}.view.on{display:block;animation:up .3s ease}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.st{background:var(--card);border:3px solid var(--bd);border-radius:18px;padding:14px;cursor:pointer;user-select:none;transition:background .2s,border-color .2s,transform .12s}
+.st:active{transform:scale(.94)}.st.P{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}.st.A{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.st b{display:block}.st small{color:var(--mu)}
+.bd{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}.Safe{background:var(--ok)}.AtRisk{background:var(--wn)}.Critical{background:var(--bad)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mu);font-size:12px}
+.list li{list-style:none;padding:9px 0;border-bottom:1px dashed var(--bd);font-size:14px;line-height:1.5}
+#toasts{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:50;display:grid;gap:8px;width:min(92vw,380px)}
+.toast{padding:12px 16px;border-radius:14px;color:#fff;background:var(--ok);box-shadow:var(--sh);animation:up .3s;font-weight:600}.toast.w{background:var(--wn)}.toast.e{background:var(--bad)}
+.ov{position:fixed;inset:0;background:rgba(10,10,30,.55);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+.mb{background:var(--card);border-radius:22px;padding:22px;width:min(92vw,420px);display:grid;gap:12px;animation:up .25s}
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#4338ca,#0d9488);z-index:30;padding:16px}#login .mb{text-align:center}
+canvas{max-height:260px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+<div id="login"><form class="mb" onsubmit="return doLogin(event)"><div style="font-size:48px">🎓</div><h2>Smart Attendance</h2><p class="mu">Staff login. Demo: admin / 1234</p>
+<input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button>Log in</button></form></div>
+<nav><div class="brand">🎓 SmartAttend</div>
+<a data-v="dash"><i>📊</i>Dashboard</a><a data-v="stud"><i>👥</i>Students</a><a data-v="att"><i>✅</i>Attendance</a><a data-v="hist"><i>📅</i>History</a><a data-v="ai"><i>🤖</i>AI Insights</a></nav>
+<main>
+<div class="top"><h2 id="title">Dashboard</h2><div class="row"><button class="gh sm" id="inst" hidden>⬇ Install</button><button class="gh sm" onclick="toggleTheme()" aria-label="Dark or light mode">🌓</button><button class="gh sm" onclick="resetDemo()" aria-label="Reset sample data">↺</button><button class="gh sm" onclick="logout()" aria-label="Log out">⏻</button></div></div>
+
+<section class="view" id="dash">
+ <div class="grid" id="stats"></div>
+ <div class="grid g2c">
+  <div class="card"><h3>Daily attendance trend</h3><canvas id="ch1"></canvas></div>
+  <div class="card"><h3>Subject-wise attendance</h3><canvas id="ch2"></canvas></div>
+  <div class="card"><h3>Student status (AI)</h3><canvas id="ch3"></canvas></div>
+  <div class="card"><h3>🔔 Alerts (queue)</h3><ul class="list" id="alertl"></ul><button class="sm gh" onclick="dismissAlert()" style="margin-top:10px">Dismiss first alert</button></div>
+ </div>
+ <div class="card"><h3>🕘 Recent activity (linked list)</h3><ul class="list" id="logl"></ul></div>
+</section>
+
+<section class="view" id="stud">
+ <div class="card"><div class="row"><input id="q" placeholder="🔍 Name, or full register no." oninput="renderStud()">
+ <select id="sortBy" onchange="renderStud()"><option value="reg">Sort by register no.</option><option value="pa">Attendance % (low first)</option><option value="pd">Attendance % (high first)</option><option value="name">Name A–Z</option></select>
+ <button onclick="studForm()">＋ Add student</button></div><p class="mu" id="sinfo" style="margin-top:8px"></p></div>
+ <div class="card tw"><table><thead><tr><th>Reg no</th><th>Name</th><th>Dept</th><th>%</th><th>Status</th><th>Actions</th></tr></thead><tbody id="stbody"></tbody></table></div>
+</section>
+
+<section class="view" id="att">
+ <div class="card"><div class="row"><input type="date" id="ad" onchange="renderAtt()"><select id="as" onchange="renderAtt()"></select></div>
+ <div class="row" style="margin-top:10px"><button class="gn" onclick="markAll()">✔ Mark all present</button><button class="gh" onclick="undoLast()">↶ Undo</button></div>
+ <p class="mu" id="asum" style="margin-top:10px"></p></div>
+ <div class="cards" id="acards"></div>
+</section>
+
+<section class="view" id="hist">
+ <div class="card"><div class="row"><select id="hs" onchange="renderHist()"></select><input type="date" id="hd" onchange="renderHist()"><select id="hsub" onchange="renderHist()"></select>
+ <button class="gh" onclick="clearHist()">Clear filters</button><button onclick="exportHist()">⬇ Export CSV</button></div><p class="mu" id="hsum" style="margin-top:8px"></p></div>
+ <div class="card tw"><table><thead><tr><th>Date</th><th>Day</th><th>Subject</th><th>Reg no</th><th>Name</th><th>Status</th></tr></thead><tbody id="hbody"></tbody></table></div>
+</section>
+
+<section class="view" id="ai">
+ <div class="card"><h3>💡 Smart insights</h3><ul class="list" id="ins"></ul></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0;flex:none">Predictions (linear regression)</h3><button class="sm" style="flex:none" onclick="exportReport()">⬇ Export report CSV</button></div>
+ <div class="tw"><table><thead><tr><th>Reg no</th><th>Name</th><th>Now %</th><th>Predicted %</th><th>Trend</th><th>Status</th><th>Classes to 75%</th></tr></thead><tbody id="aibody"></tbody></table></div></div>
+</section>
+</main>
+
+<script>
+/* ================= CONSTANTS & HELPERS ================= */
+const SUBJ=['DS','AI','OOP','DPCO','Maths'],DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],KEY='ssarms_v1',TOTAL=90; // TOTAL = planned classes per semester
+const $=id=>document.getElementById(id);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dow=d=>new Date(d+'T00:00').getDay();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((t,r)=>t+r.p,0);
+const pctOf=a=>a.length?+(sum(a)/a.length*100).toFixed(1):0;
+const group=(a,f)=>{const m=new Map();a.forEach(r=>{const k=f(r);m.has(k)||m.set(k,[]);m.get(k).push(r)});return m};
+const cls=p=>p>=75?'Safe':p>=65?'At Risk':'Critical';
+const badge=s=>`<span class="bd ${s.replace(' ','')}">${s}</span>`;
+
+/* ===== DS 1: HASH MAP (JS Map) — student lookup =====
+   WHY: every tap/edit needs the student for a register number instantly, without scanning the list.
+   Complexity: insert / lookup / delete = O(1) average, space O(n). */
+let studentMap=new Map();
+
+/* ===== DS 2: ARRAY — attendance records {d:date, s:subject, reg, p:1|0} =====
+   WHY: records are stored in entry order and scanned for charts, filters, history and CSV export.
+   Complexity: append O(1) amortised, access by index O(1), filter/scan O(n).
+   recIdx is a helper hash index "date|subject|reg" -> array index so re-marking is O(1), not O(n). */
+let records=[],recIdx=new Map();
+function rebuildIdx(){recIdx.clear();records.forEach((r,i)=>recIdx.set(r.d+'|'+r.s+'|'+r.reg,i))}
+
+/* ===== DS 3: STACK (LIFO) — undo =====
+   WHY: undo must reverse the MOST RECENT action first, which is exactly Last-In-First-Out.
+   Complexity: push O(1), pop O(1). Each entry is a batch, so "Mark all present" undoes in one step. */
+class Stack{constructor(){this.a=[]}push(x){this.a.push(x)}pop(){return this.a.pop()}get size(){return this.a.length}}
+
+/* ===== DS 4: QUEUE (FIFO) — alerts =====
+   WHY: alerts are handled in the order they were raised (lowest attendance first), First-In-First-Out.
+   Head pointer avoids Array.shift() (which is O(n)). Complexity: enqueue O(1), dequeue O(1) amortised. */
+class Queue{constructor(){this.a=[];this.h=0}enqueue(x){this.a.push(x)}
+ dequeue(){if(this.isEmpty())return null;const x=this.a[this.h++];if(this.h>32){this.a=this.a.slice(this.h);this.h=0}return x}
+ isEmpty(){return this.h>=this.a.length}peekAll(){return this.a.slice(this.h)}}
+
+/* ===== DS 7: SINGLY LINKED LIST — activity log =====
+   WHY: newest activity is always inserted at the front; head insertion needs no shifting.
+   Complexity: addFirst O(1), traverse (display) O(k) for k items. */
+class Node{constructor(v){this.v=v;this.next=null}}
+class LinkedList{constructor(){this.head=null;this.n=0}
+ addFirst(v){const x=new Node(v);x.next=this.head;this.head=x;this.n++}
+ toArray(lim=1e9){const r=[];let c=this.head;while(c&&r.length<lim){r.push(c.v);c=c.next}return r}}
+
+/* ===== DS 5: MERGE SORT — sort students by attendance %, name or reg no =====
+   WHY: guaranteed O(n log n) in every case and STABLE (equal % keep their order).
+   Complexity: time O(n log n) best/average/worst, extra space O(n). */
+function mergeSort(a,key){if(a.length<2)return a;const m=a.length>>1,L=mergeSort(a.slice(0,m),key),R=mergeSort(a.slice(m),key),o=[];let i=0,j=0;
+ while(i<L.length&&j<R.length)o.push(key(L[i])<=key(R[j])?L[i++]:R[j++]);return o.concat(L.slice(i),R.slice(j))}
+
+/* ===== DS 6: BINARY SEARCH — search by full register number =====
+   WHY: register numbers are sorted (by merge sort), so we halve the search space each step.
+   Complexity: O(log n) time, O(1) space. Precondition: array sorted by reg. */
+function binarySearch(arr,reg){let lo=0,hi=arr.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].reg===reg)return arr[m];arr[m].reg<reg?lo=m+1:hi=m-1}return null}
+
+let undo=new Stack(),alerts=new Queue(),activity=new LinkedList(),alertsStale=true,ALL=[],charts={},histRows=[];
+
+/* ================= STORAGE ================= */
+function save(){localStorage.setItem(KEY,JSON.stringify({st:[...studentMap.values()],rec:records,log:activity.toArray(40)}))}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return false;d.st.forEach(s=>studentMap.set(s.reg,s));records=d.rec;[...d.log].reverse().forEach(x=>activity.addFirst(x));return true}catch(e){return false}}
+function addLog(t){activity.addFirst({t,at:new Date().toLocaleString()})}
+
+/* 20 sample students + last 15 weekdays (3 weeks), 2 classes a day */
+function pastWeekdays(n){const r=[],d=new Date();while(r.length<n){d.setDate(d.getDate()-1);if(d.getDay()%6)r.push(iso(d))}return r.reverse()}
+function seed(){let x=7;const rnd=()=>(x=x*16807%2147483647)/2147483647;
+ const names=['Aarav K','Bhavya S','Charan R','Divya M','Eswar P','Fathima N','Gokul V','Harini T','Imran A','Janani B','Karthik S','Lakshmi R','Manoj K','Nandhini P','Om Prakash','Priya D','Rahul J','Sneha L','Tharun M','Varsha G'];
+ const base=[.97,.92,.95,.88,.7,.95,.8,.55,.9,.85,.9,.93,.75,.62,.9,.98,.72,.86,.92,.82];
+ names.forEach((n,i)=>{const reg='2117250020'+(401+i);studentMap.set(reg,{reg,name:n,dept:'CSE'})});
+ pastWeekdays(15).forEach((d,di)=>[SUBJ[di%5],SUBJ[(di+2)%5]].forEach(s=>names.forEach((_,i)=>{
+  let p=base[i];if([2,10,18].includes(i))p-=di*.025; /* falling trend */ if(dow(d)===1)p-=.12; /* Monday dip */ if(s==='Maths')p-=.06;
+  records.push({d,s,reg:'2117250020'+(401+i),p:rnd()<p?1:0})})))}
+
+/* ================= AI MODULE ================= */
+/* Least-squares linear regression y = a + b·x. x = class number, y = cumulative classes attended.
+   Fitted on the last 15 classes, the slope b is the student's CURRENT attendance rate (0–1).
+   Predicted final % = (attended so far + b × classes remaining) / total classes. */
+function linReg(ys){const n=ys.length;if(n<2)return{a:ys[0]||0,b:0};let sx=0,sy=0,sxy=0,sxx=0;
+ ys.forEach((y,i)=>{const x=i+1;sx+=x;sy+=y;sxy+=x*y;sxx+=x*x});const b=(n*sxy-sx*sy)/((n*sxx-sx*sx)||1);return{a:(sy-b*sx)/n,b}}
+function computeAll(){const g=group(records,r=>r.reg);
+ return[...studentMap.values()].map(s=>{const rs=mergeSort(g.get(s.reg)||[],r=>r.d);let P=0;const ys=rs.map(r=>(P+=r.p));
+  const T=rs.length,pct=T?P/T*100:0,{b}=linReg(ys.slice(-15)),N=Math.max(TOTAL,T),last=rs.slice(-6);
+  return{...s,P,T,pct,slope:b,pred:T?Math.max(0,Math.min(100,(P+Math.max(0,Math.min(1,b))*(N-T))/N*100)):0,
+   need:Math.max(0,3*T-4*P), /* (P+x)/(T+x) >= 0.75  =>  x >= 3T - 4P */
+   recent:last.length?sum(last)/last.length*100:0,status:cls(pct)}})}
+
+/* ================= UI CORE ================= */
+function toast(m,t=''){const d=document.createElement('div');d.className='toast '+t;d.textContent=m;$('toasts').append(d);setTimeout(()=>d.remove(),2600)}
+function modal(html){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="mb">'+html+'</div>';document.body.append(o);o.onclick=e=>{if(e.target===o)o.remove()};return o}
+function confirmBox(msg){return new Promise(res=>{const o=modal(`<h3>Are you sure?</h3><p class="mu">${msg}</p><div class="row"><button class="gh" id="cn">Cancel</button><button class="rd" id="ok">Yes, continue</button></div>`);
+ o.querySelector('#cn').onclick=()=>{o.remove();res(false)};o.querySelector('#ok').onclick=()=>{o.remove();res(true)}})}
+const R={dash:renderDash,stud:renderStud,att:renderAtt,hist:renderHist,ai:renderAI},T={dash:'Dashboard',stud:'Students',att:'Mark attendance',hist:'Attendance history',ai:'AI insights'};
+function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('title').textContent=T[v];R[v]();scrollTo(0,0)}
+function refresh(){ALL=computeAll();fillSelects();const v=document.querySelector('.view.on');v&&R[v.id]()}
+function commit(){save();alertsStale=true;refresh()}
+function fillSelects(){const a=$('as').value,h=$('hs').value,hs=$('hsub').value,opt=SUBJ.map(s=>`<option>${s}</option>`).join('');
+ $('as').innerHTML=opt;$('as').value=a||SUBJ[0];
+ $('hs').innerHTML='<option value="">All students</option>'+mergeSort([...studentMap.values()],s=>s.reg).map(s=>`<option value="${s.reg}">${s.reg} – ${esc(s.name)}</option>`).join('');$('hs').value=studentMap.has(h)?h:'';
+ $('hsub').innerHTML='<option value="">All subjects</option>'+opt;$('hsub').value=hs}
+function chart(id,cfg){charts[id]&&charts[id].destroy();if(window.Chart)charts[id]=new Chart($(id),cfg);else if($(id))$(id).replaceWith(Object.assign(document.createElement('p'),{className:'mu',textContent:'Charts need an internet connection the first time the app opens.'}))}
+
+/* ================= DASHBOARD ================= */
+function renderDash(){const t=iso(new Date()),tr=records.filter(r=>r.d===t),cnt=k=>ALL.filter(s=>s.status===k).length;
+ $('stats').innerHTML=[['c1','👥 Students',studentMap.size],['c2','📅 Today',tr.length?pctOf(tr)+'%':'Not marked'],['c3','📈 Overall',pctOf(records)+'%'],['c4','⚠ Critical',cnt('Critical')]]
+  .map(([c,l,v])=>`<div class="card stat ${c}"><small>${l}</small><b>${v}</b></div>`).join('');
+ const bd=group(records,r=>r.d),days=[...bd.keys()].sort(),bs=group(records,r=>r.s),noLeg={plugins:{legend:{display:false}},scales:{y:{min:0,max:100}}};
+ chart('ch1',{type:'line',data:{labels:days.map(d=>d.slice(5)),datasets:[{data:days.map(d=>pctOf(bd.get(d))),borderColor:'#4338ca',backgroundColor:'rgba(67,56,202,.15)',fill:true,tension:.35}]},options:noLeg});
+ chart('ch2',{type:'bar',data:{labels:SUBJ,datasets:[{data:SUBJ.map(s=>pctOf(bs.get(s)||[])),backgroundColor:['#4338ca','#0d9488','#15803d','#c2410c','#be123c'],borderRadius:8}]},options:noLeg});
+ chart('ch3',{type:'doughnut',data:{labels:['Safe','At Risk','Critical'],datasets:[{data:[cnt('Safe'),cnt('At Risk'),cnt('Critical')],backgroundColor:['#15803d','#c2410c','#be123c']}]}});
+ if(alertsStale)buildAlerts();showAlerts();
+ $('logl').innerHTML=activity.toArray(12).map(x=>`<li>${esc(x.t)} <span class="mu">(${x.at})</span></li>`).join('')||'<li class="mu">No activity yet</li>'}
+function buildAlerts(){alerts=new Queue();mergeSort(ALL.filter(s=>s.status!=='Safe'),s=>s.pct).forEach(s=>alerts.enqueue(`${s.status==='Critical'?'🔴':'🟠'} ${s.name} is at ${s.pct.toFixed(1)}%, needs ${s.need} more classes`));alertsStale=false}
+function showAlerts(){const a=alerts.peekAll();$('alertl').innerHTML=a.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')+(a.length>8?`<li class="mu">+${a.length-8} more</li>`:'')||'<li class="mu">No alerts. Everyone is safe 🎉</li>'}
+function dismissAlert(){const x=alerts.dequeue();x?toast('Alert dismissed'):toast('No alerts left','w');showAlerts()}
+
+/* ================= STUDENTS ================= */
+function renderStud(){const q=$('q').value.trim(),sb=$('sortBy').value,byReg=mergeSort(ALL,s=>s.reg);let list,info;
+ const f=q?binarySearch(byReg,q):null;if(f){list=[f];info=`Binary search over ${byReg.length} sorted register numbers: exact match found`}
+ else{const ql=q.toLowerCase();list=byReg.filter(s=>!ql||s.name.toLowerCase().includes(ql)||s.reg.includes(ql));
+  if(sb==='pa')list=mergeSort(list,s=>s.pct);else if(sb==='pd')list=mergeSort(list,s=>s.pct).reverse();else if(sb==='name')list=mergeSort(list,s=>s.name.toLowerCase());
+  info=`${list.length} student(s)`}
+ $('sinfo').textContent=info;
+ $('stbody').innerHTML=list.map(s=>`<tr><td>${s.reg}</td><td>${esc(s.name)}</td><td>${esc(s.dept)}</td><td>${s.pct.toFixed(1)}</td><td>${badge(s.status)}</td><td><button class="sm gh" onclick="studForm('${s.reg}')">✏ Edit</button> <button class="sm rd" onclick="delStud('${s.reg}')">🗑 Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="mu">No student matches. Check the spelling or add the student.</td></tr>'}
+function studForm(reg){const s=reg?studentMap.get(reg):{reg:'',name:'',dept:'CSE'};
+ const o=modal(`<h3>${reg?'Edit':'Add'} student</h3><input id="fr" placeholder="Register number" value="${s.reg}" ${reg?'disabled':''}><input id="fn" placeholder="Full name" value="${esc(s.name)}"><input id="fd" placeholder="Department" value="${esc(s.dept)}"><div class="row"><button class="gh" id="fc">Cancel</button><button id="fs">Save student</button></div>`);
+ o.querySelector('#fc').onclick=()=>o.remove();
+ o.querySelector('#fs').onclick=()=>{const r=$('fr').value.trim(),n=$('fn').value.trim(),d=$('fd').value.trim()||'CSE';
+  if(!/^[A-Za-z0-9]{3,20}$/.test(r))return toast('Register no. must be 3–20 letters or digits','e');if(!n)return toast('Enter the student’s name','e');
+  if(!reg&&studentMap.has(r))return toast('This register no. already exists','e');
+  studentMap.set(r,{reg:r,name:n,dept:d});addLog(`${reg?'Edited':'Added'} student ${n}`);o.remove();commit();toast(reg?'Student saved':'Student added')}}
+async function delStud(reg){const s=studentMap.get(reg);if(!await confirmBox(`Delete ${esc(s.name)} and all their attendance records?`))return;
+ studentMap.delete(reg);records=records.filter(r=>r.reg!==reg);rebuildIdx();undo=new Stack();addLog('Deleted student '+s.name);commit();toast('Student deleted','w')}
+
+/* ================= ATTENDANCE ================= */
+function setMark(reg,d,s,p){const k=d+'|'+s+'|'+reg,i=recIdx.get(k),prev=i===undefined?null:records[i].p;
+ if(i===undefined){records.push({d,s,reg,p});recIdx.set(k,records.length-1)}else records[i].p=p;return{k,prev}}
+function renderAtt(){const d=$('ad').value,s=$('as').value;let p=0,a=0;
+ $('acards').innerHTML=mergeSort([...studentMap.values()],x=>x.reg).map(st=>{const i=recIdx.get(d+'|'+s+'|'+st.reg),v=i===undefined?null:records[i].p;v===1?p++:v===0&&a++;
+  return`<div class="st ${v===1?'P':v===0?'A':''}" role="button" tabindex="0" onclick="tapMark('${st.reg}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tapMark('${st.reg}')}"><b>${esc(st.name)}</b><small>${st.reg}</small><div style="margin-top:6px;font-weight:600">${v===1?'✅ Present':v===0?'❌ Absent':'⬜ Tap to mark'}</div></div>`}).join('')||'<p class="mu">Add students first.</p>';
+ $('asum').textContent=`${s} on ${d}: ${p} present, ${a} absent, ${studentMap.size-p-a} not marked. Tap a card to switch Present/Absent. Undo steps: ${undo.size}`}
+function tapMark(reg){const d=$('ad').value,s=$('as').value;if(!d)return toast('Pick a date first','e');
+ const i=recIdx.get(d+'|'+s+'|'+reg),nv=i!==undefined&&records[i].p===1?0:1;undo.push([setMark(reg,d,s,nv)]);
+ addLog(`${studentMap.get(reg).name} marked ${nv?'present':'absent'} (${s}, ${d})`);commit()}
+function markAll(){const d=$('ad').value,s=$('as').value;if(!d)return toast('Pick a date first','e');
+ undo.push([...studentMap.keys()].map(r=>setMark(r,d,s,1)));addLog(`Marked all present (${s}, ${d})`);commit();toast('All students marked present')}
+function undoLast(){const ch=undo.pop();if(!ch)return toast('Nothing to undo','w');
+ [...ch].reverse().forEach(c=>{const i=recIdx.get(c.k);if(c.prev===null){records.splice(i,1);rebuildIdx()}else records[i].p=c.prev});addLog('Undid last attendance change');commit();toast('Last change undone')}
+
+/* ================= HISTORY & CSV ================= */
+function renderHist(){const st=$('hs').value,d=$('hd').value,sb=$('hsub').value;
+ histRows=mergeSort(records.filter(r=>(!st||r.reg===st)&&(!d||r.d===d)&&(!sb||r.s===sb)),r=>r.d).reverse();const p=sum(histRows);
+ $('hsum').textContent=`${histRows.length} records: ${p} present, ${histRows.length-p} absent`+(histRows.length?` (${pctOf(histRows)}%)`:'')+(histRows.length>300?'. Showing the latest 300.':'');
+ $('hbody').innerHTML=histRows.slice(0,300).map(r=>`<tr><td>${r.d}</td><td>${DAY[dow(r.d)]}</td><td>${r.s}</td><td>${r.reg}</td><td>${esc(studentMap.get(r.reg)?.name||'')}</td><td>${r.p?'<span class="bd Safe">Present</span>':'<span class="bd Critical">Absent</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">No records for these filters</td></tr>'}
+function clearHist(){$('hs').value='';$('hd').value='';$('hsub').value='';renderHist()}
+function csv(rows,name){const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},t=rows.map(r=>r.map(cell).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);addLog('Exported '+name);save();toast('Exported '+name)}
+function exportHist(){if(!histRows.length)return toast('No records to export','w');csv([['Date','Day','Subject','Register No','Name','Status'],...histRows.map(r=>[r.d,DAY[dow(r.d)],r.s,r.reg,studentMap.get(r.reg)?.name||'',r.p?'Present':'Absent'])],'attendance_history.csv')}
+function exportReport(){csv([['Register No','Name','Dept','Present','Total','Attendance %','Predicted %','Status','Classes to 75%'],...mergeSort(ALL,s=>s.pct).map(s=>[s.reg,s.name,s.dept,s.P,s.T,s.pct.toFixed(1),s.pred.toFixed(1),s.status,s.need])],'attendance_report.csv')}
+
+/* ================= AI INSIGHTS ================= */
+function renderAI(){const bs=group(records,r=>r.s),sp=mergeSort(SUBJ.map(s=>[s,pctOf(bs.get(s)||[])]),x=>x[1]),ab=[0,0,0,0,0,0,0];
+ records.forEach(r=>{if(!r.p)ab[dow(r.d)]++});const md=ab.indexOf(Math.max(...ab)),fall=ALL.filter(s=>s.T>=8&&s.recent<s.pct-8),below=ALL.filter(s=>s.pred<75).length;
+ $('ins').innerHTML=[`📉 Lowest subject: <b>${sp[0][0]}</b> at ${sp[0][1]}% (best: ${sp[sp.length-1][0]} at ${sp[sp.length-1][1]}%)`,
+  `📅 Most absences fall on <b>${DAY[md]}</b> (${ab[md]} absences)`,
+  `⚠ Falling trend: ${fall.length?fall.map(s=>`<b>${esc(s.name)}</b> (last 6 classes ${s.recent.toFixed(0)}% vs ${s.pct.toFixed(0)}% overall)`).join(', '):'no student is dropping'}`,
+  `🔮 Predicted to finish below 75%: <b>${below}</b> of ${ALL.length} students`].map(x=>`<li>${x}</li>`).join('');
+ $('aibody').innerHTML=mergeSort(ALL,s=>s.pct).map(s=>`<tr><td>${s.reg}</td><td>${esc(s.name)}</td><td>${s.pct.toFixed(1)}</td><td>${s.pred.toFixed(1)}</td><td>${s.recent>s.pct+5?'↗ rising':s.recent<s.pct-5?'↘ falling':'→ steady'}</td><td>${badge(s.status)}</td><td>${s.need?s.need+' in a row':'—'}</td></tr>`).join('')}
+
+async function resetDemo(){if(!await confirmBox('Erase all data and reload the 20 sample students?'))return;
+ studentMap=new Map();records=[];recIdx.clear();undo=new Stack();activity=new LinkedList();seed();rebuildIdx();addLog('Reset to sample data');commit();toast('Sample data restored','w')}
+
+/* ================= THEME, LOGIN, PWA ================= */
+function applyTheme(){const t=localStorage.getItem('ssarms_theme'),dk=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.body.classList.toggle('dark',dk);
+ if(window.Chart){Chart.defaults.color=dk?'#a0a3c2':'#62657e';Chart.defaults.borderColor=dk?'#2c2e55':'#dfe2f2';Chart.defaults.font.family='Lexend, system-ui, sans-serif'}}
+function toggleTheme(){localStorage.setItem('ssarms_theme',document.body.classList.contains('dark')?'light':'dark');applyTheme();refresh();toast(document.body.classList.contains('dark')?'Dark mode on':'Light mode on')}
+function doLogin(e){e.preventDefault();if($('lu').value.trim()==='admin'&&$('lp').value==='1234'){localStorage.setItem('ssarms_auth','1');$('login').hidden=true;addLog('Staff logged in');save();go('dash');toast('Welcome, admin 👋')}else toast('Wrong username or password. Try admin / 1234','e');return false}
+async function logout(){if(await confirmBox('Log out of SmartAttend?')){localStorage.removeItem('ssarms_auth');$('lp').value='';$('login').hidden=false;toast('Logged out','w')}}
+function icon(n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,n,n);g.addColorStop(0,'#4338ca');g.addColorStop(1,'#0d9488');
+ x.fillStyle=g;x.fillRect(0,0,n,n);x.font=`${n*.55}px serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('🎓',n/2,n*.55);return c.toDataURL('image/png')}
+function setupPWA(){const i192=icon(192),i512=icon(512),base=location.href.split('#')[0];
+ const m={name:'Smart Student Attendance and Record Management System',short_name:'SmartAttend',start_url:base,scope:base.replace(/[^/]*$/,''),display:'standalone',background_color:'#4338ca',theme_color:'#4338ca',
+  icons:[{src:i192,sizes:'192x192',type:'image/png'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'}]};
+ $('mf').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));$('ati').href=i192;$('fav').href=i192;
+ if(location.protocol.startsWith('http'))fetch('manifest.json',{method:'HEAD'}).then(r=>{if(r.ok){$('mf').href='manifest.json';if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}}).catch(()=>{});
+ let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
+ $('inst').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;toast(r.outcome==='accepted'?'App installed':'Install cancelled',r.outcome==='accepted'?'':'w');dp=null;$('inst').hidden=true}}
+
+/* ================= START ================= */
+(function init(){setupPWA();applyTheme();
+ if(!load()){seed();addLog('Loaded 20 sample students with 3 weeks of attendance');save()}
+ rebuildIdx();$('ad').value=iso(new Date());document.querySelectorAll('nav a').forEach(a=>{a.onclick=()=>go(a.dataset.v);a.tabIndex=0;a.setAttribute('role','button');a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(a.dataset.v)}}});
+ ALL=computeAll();fillSelects();if(localStorage.getItem('ssarms_auth')){$('login').hidden=true;go('dash')}})();
+</script>
+</body>
+</html>
